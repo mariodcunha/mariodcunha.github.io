@@ -315,7 +315,8 @@ svg.map text.in{fill:#fff} svg.map text.in.grey{fill:var(--muted)} svg.map text.
 .credit a{color:inherit;text-decoration:underline;text-underline-offset:2px} .credit .about{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:2px}
 .credit a:hover,.credit .about:hover{color:var(--fg)} .credit span{text-align:right}
 #about{max-width:min(560px,calc(100% - 32px));padding:24px 24px 20px;border:1px solid var(--rule);border-radius:var(--r-out);background:var(--bg);color:var(--fg);font:15px/1.55 var(--sans);box-shadow:0 12px 40px rgba(0,0,0,.18)}
-#about a{color:inherit;text-decoration:underline;text-underline-offset:2px} #about::backdrop{background:rgba(0,0,0,.45)} #about h2{margin:0 0 12px;font-size:20px} #about p{margin:0 0 12px} #about p:last-of-type{margin-bottom:16px}
+#about a{color:inherit;text-decoration:underline;text-underline-offset:2px} #about h2{color:var(--about-h)} #about p{color:var(--about-p)} :root{--about-h:#333333;--about-p:#5c5c5c} html.dark{--about-h:#e0e0e0;--about-p:#b0b0b0}   /* About: dark grey heading, a lighter grey body (owner, 2026-11-28) */
+#about::backdrop{background:rgba(0,0,0,.45)} #about h2{margin:0 0 12px;font-size:20px} #about p{margin:0 0 12px} #about p:last-of-type{margin-bottom:16px}
 #about .close{position:absolute;top:12px;right:12px;width:32px;height:32px;border:0;border-radius:50%;background:var(--chip);color:var(--fg);font-size:18px;line-height:32px;cursor:pointer}
 .legends>.legend{grid-area:1/1;transition:opacity .35s}
 .legends>.legend.off{opacity:0;pointer-events:none;visibility:hidden}
@@ -774,9 +775,9 @@ svg.packed .plabels{opacity:1;transition:opacity .35s .45s}
   <dialog id="about" aria-labelledby="about-h">
     <button type="button" class="close" id="about-close" aria-label="Close">×</button>
     <h2 id="about-h">About</h2>
-    <p>I love electoral politics, and I'm passionate about drawing election data geometrically, so that it represents the voting population fairly instead of a geographic map that gives a misleading picture.</p>
-    <p>It's important to look at electoral data by units of population rather than by land. Inspired by the <a href="https://www.nytimes.com/interactive/2020/11/03/us/elections/results-president.html" target="_blank" rel="noopener">New York Times</a>, I've tried to perfect geometric electoral maps for the US and India, two countries that are part of my life.</p>
-    <p>I've shaped these maps to follow the real geography of both countries, then used them to show the results from many slices and perspectives. I hope you enjoy them as much as I've enjoyed making them: playing with colors, shades, palettes, emojis and all their wonderful permutations and combinations.</p>
+    <p>Electoral politics is a passion for me, and so is drawing election data geometrically, so that it represents the voting population fairly, rather than through a geographic map that paints a misleading picture.</p>
+    <p>I believe that electoral data is best seen by units of population, not by land. Inspired by the <a href="https://www.nytimes.com/interactive/2020/11/03/us/elections/results-president.html" target="_blank" rel="noopener">New York Times</a>, these geometric maps of the US and India, two countries close to my life, set out to do just that.</p>
+    <p>Each geometric map imitates the geography of its country and shows the results from many slices and perspectives. Hope you enjoy them as much as I enjoyed making them: playing with shapes, color palettes, emojis, transitions and all their wonderful permutations and combinations.</p>
   </dialog>
 </main>
 <script>
