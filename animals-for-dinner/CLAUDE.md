@@ -12,6 +12,8 @@ New project, started 2026-11-28. Concept not written down yet; fill this in once
 ## Files
 animals-for-dinner/
   index.html   ← the whole page (HTML/CSS/JS in one file)
+  favicon.svg  ← the fish silhouette (art/fish.svg path) in the site favicon's pink #FF008A,
+                 transparent background (apple-touch-icon still points at the site root's)
   art/         ← animal silhouettes exported from Figma (Mini-Projects file, frame "Instagram story - 4")
                  goat.png is cropped out of a sprite; crocodile and bat each have a tiny eye overlay
   CLAUDE.md    ← this file
@@ -37,6 +39,11 @@ animals-for-dinner/
   (rounds all corners; L-shaped groups fuse), then ONE shared turbulence wave over all groups
   together, so neighbouring blobs bend the same way and interlock with an even gap.
   Wave size scales with the cell width (baseFrequency 1/(cw*2.2), scale cw*0.48; gap = 2*pad).
+- Rule: no animal may touch or cross its blob's edge. draw() sets --safe = pad + 0.1*waveScale + 3px,
+  used as .art side/bottom padding and the minimum cell top padding. Checked by rasterising the
+  blobs and the animals in the browser: every animal stays ≥3px inside at 375/600/820/1100/1440px.
+  If the wave, gap or animal sizes change, re-run that check (scripts were in the session
+  scratchpad: check.js / sweep.js).
 - Group colors live in :root (--fish, --shells, --octopus, --crustacean, --reptile, --bird,
   --deer, --swine, --herd, --cattle). Seafood is kept in blues, reptiles in swampy green.
 - Local preview: macOS blocks the dev server from reading ~/Downloads, so copy the folder

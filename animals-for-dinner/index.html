@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Animals for dinner</title>
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -46,8 +46,11 @@ body{background:var(--paper);min-height:100vh;-webkit-font-smoothing:antialiased
    or height has room (so taller phone rows give bigger animals), never wider than the cell.
    The name floats just above .pic; the cell's top padding keeps room for it. */
 .cell{--cap:clamp(11px,.55vw + 8px,15px);flex:1 1 0;min-width:0;display:flex;flex-direction:column;
-  margin:0;cursor:default;outline:none;padding-top:calc(var(--cap) * 1.6)}
-.art{flex:1;min-height:0;container-type:size;display:grid;place-items:center}
+  margin:0;cursor:default;outline:none;padding-top:max(calc(var(--cap) * 1.6), var(--safe,0px))}
+/* --safe (set by the script) = how far a blob edge can sit inside the cell after the wave;
+   the animal is kept inside that, so it never touches or crosses its blob's border */
+.art{flex:1;min-height:0;container-type:size;display:grid;place-items:center;
+  padding:0 var(--safe,0px) var(--safe,0px)}
 .pic{position:relative;width:min(calc(var(--w) * min(118cqw, 120cqh)), 94cqw)}
 .pic > img,.pic > .combo{display:block;width:100%;height:auto;transition:transform .18s ease}
 .cell figcaption{position:absolute;left:50%;bottom:100%;margin-bottom:.2em;white-space:nowrap;
@@ -268,7 +271,11 @@ body{background:var(--paper);min-height:100vh;-webkit-font-smoothing:antialiased
     const m = cw;                                  // generous margin so the wave never clips
     for (const [k, v] of Object.entries({x: -m, y: -m, width: b.width + 2 * m, height: b.height + 2 * m})) wave.setAttribute(k, v);
     waveNoise.setAttribute('baseFrequency', (1 / (cw * 2.2)).toFixed(5));
-    waveMap.setAttribute('scale', (cw * 0.48).toFixed(1));
+    const waveScale = cw * 0.48;
+    waveMap.setAttribute('scale', waveScale.toFixed(1));
+    // keep animals in by the gap, a share of the wave and a breath (0.1 x scale was measured to clear every
+    // animal with 3px to spare at 375, 600, 820, 1100 and 1440px wide)
+    board.style.setProperty('--safe', (pad + waveScale * 0.1 + 3).toFixed(1) + 'px');
     gooBlur.setAttribute('stdDeviation', (pad * 1.5).toFixed(1));
 
     for (const g of groups) {
