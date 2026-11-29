@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Animals for dinner</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Londrina+Solid:wght@400;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#FFFAEA;
+  /* one color per group: seafood in blues, reptiles swamp green, and so on */
+  --fish:#C6EAF6;        /* shark, fish: open-water cyan */
+  --shells:#DFEDF1;      /* shellfish: pale tide-pool mist */
+  --octopus:#A9C3EA;     /* octopus: deep-water cornflower */
+  --crustacean:#CAD5F2;  /* squid, prawn, lobster, crab: periwinkle */
+  --reptile:#D2DDB0;     /* tortoise, crocodile, bat: swampy moss */
+  --bird:#F9E1AC;        /* pigeon, rooster, turkey, duck, quail: corn */
+  --deer:#E5D0BB;        /* deer, elk: woodland fawn */
+  --swine:#F6D2CE;       /* wild boar, pig: pig pink */
+  --herd:#EEE3C4;        /* sheep, alpaca, goat, camel: wool and sand */
+  --cattle:#EECAB5;      /* rabbit, cow, buffalo, bison: pasture clay */
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);min-height:100vh;-webkit-font-smoothing:antialiased}
+
+#board{position:relative;width:min(100%,1480px);margin:0 auto;padding:clamp(16px,5vw,56px) clamp(6px,2.5vw,40px)}
+#blobs{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+
+.title{position:relative;margin:0 0 clamp(28px,4.5vw,64px);text-align:center;
+  font:900 clamp(48px,7.5vw,112px)/.95 "Londrina Solid",ui-rounded,system-ui,sans-serif;
+  color:#24201E;letter-spacing:.005em}
+
+/* Rows are built by the script below: whole groups are packed into rows (a group is never
+   split), each row stretches its cells to the full width, and row height grows on tall
+   screens so the page fills a phone top to bottom. */
+.grid{position:relative;display:flex;flex-direction:column}
+.row{display:flex;height:var(--rowH,140px)}
+
+/* one slot per animal. .pic is the animal's own box: its Figma width (--w, a fraction of a
+   300-unit slot) times the slot size, where the slot grows with whichever of the cell's width
+   or height has room (so taller phone rows give bigger animals), never wider than the cell.
+   The name floats just above .pic; the cell's top padding keeps room for it. */
+.cell{--cap:clamp(11px,.55vw + 8px,15px);flex:1 1 0;min-width:0;display:flex;flex-direction:column;
+  margin:0;cursor:default;outline:none;padding-top:calc(var(--cap) * 1.6)}
+.art{flex:1;min-height:0;container-type:size;display:grid;place-items:center}
+.pic{position:relative;width:min(calc(var(--w) * min(118cqw, 120cqh)), 94cqw)}
+.pic > img,.pic > .combo{display:block;width:100%;height:auto;transition:transform .18s ease}
+.cell figcaption{position:absolute;left:50%;bottom:100%;margin-bottom:.2em;white-space:nowrap;
+  font:600 var(--cap)/1.3 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
+  color:#24201E;letter-spacing:.01em;
+  opacity:0;transform:translate(-50%,4px);transition:opacity .18s ease,transform .18s ease}
+.cell:hover figcaption,.cell:focus figcaption{opacity:1;transform:translate(-50%,0)}
+.cell:hover .pic > img,.cell:hover .pic > .combo,.cell:focus .pic > img,.cell:focus .pic > .combo{transform:scale(1.05)}
+.cell:hover .pic > .bat,.cell:focus .pic > .bat{transform:rotate(-15deg) scale(1.05)}
+.combo{position:relative}
+.combo > img{display:block;width:100%;height:auto}
+.combo > img.eye{position:absolute}
+.bat{transform:rotate(-15deg)}
+
+@media (max-width:600px){
+  #board{padding:20px}   /* phones: 20px on every side */
+}
+</style>
+</head>
+<body>
+<main id="board">
+  <svg id="blobs" aria-hidden="true"><defs id="fx"></defs></svg>
+
+  <h1 class="title">Animals for dinner</h1>
+
+  <div class="grid">
+    <figure class="cell" data-g="fish" data-a="shark" tabindex="0"><div class="art"><div class="pic" style="--w:0.725"><figcaption>Shark</figcaption><img src="art/shark.svg" alt=""></div></div></figure>
+    <figure class="cell" data-g="fish" data-a="fish" tabindex="0"><div class="art"><div class="pic" style="--w:0.725"><figcaption>Fish</figcaption><img src="art/fish.svg" alt=""></div></div></figure>
+    <figure class="cell" data-g="shells" data-a="shells" tabindex="0"><div class="art"><div class="pic" style="--w:0.503"><figcaption>Shellfish</figcaption><img src="art/shells.svg" alt=""></div></div></figure>
+    <figure class="cell" data-g="octopus" data-a="octopus" tabindex="0"><div class="art"><div class="pic" style="--w:0.727"><figcaption>Octopus</figcaption><img src="art/octopus.svg" alt=""></div></div></figure>
+
+    <figure class="cell" data-g="crustacean" data-a="squid" tabindex="0"><div class="art"><div class="pic" style="--w:0.725"><figcaption>Squid</figcaption><img src="art/squid.svg" alt=""></div></div></figure>
+    <figure class="cell" data-g="crustacean" data-a="prawn" tabindex="0"><div class="art"><div class="pic" style="--w:0.725"><figcaption>Prawn</figcaption><img src="art/prawn.svg" alt=""></div></div></figure>
+    <figure class="cell" data-g="crustacean" data-a="lobster" tabindex="0"><div class="art"><div class="pic" style="--w:0.51"><figcaption>Lobster</figcaption><img src="art/lobster.svg" alt=""></div></div></figure>
+    <figure class="cell" data-g="crustacean" data-a="crab" tabindex="0"><div class="art"><div class="pic" style="--w:0.725"><figcaption>Crab</figcaption><img src="art/crab.svg" alt=""></div></div></figure>
+
+    <figure class="cell" data-g="reptile" data-a="tortoise" tabindex="0"><div class="art"><div class="pic" style="--w:0.58"><figcaption>Tortoise</figcaption><img src="art/tortoise.svg" alt=""></div></div></figure>
+    <figure class="cell" data-g="reptile" data-a="crocodile" tabindex="0"><div class="art"><div class="pic" style="--w:0.808"><figcaption>Crocodile</figcaption><div class="combo">
+        <img src="art/crocodile.svg" alt="">
+        <img class="eye" src="art/crocodile-eye.svg" alt="" style="left:80.08%;top:55.88%;width:1.53%">
+      </div></div></div></figure>
+    <figure class="cell" data-g="reptile" data-a="bat" tabindex="0"><div class="art"><div class="pic" style="--w:0.704"><figcaption>Bat</figcaption><div class="combo bat">
+        <img src="art/bat.svg" alt="">
+        <img class="eye" src="art/bat-eye.svg" alt="" style="left:24.4%;top:30.6%;width:4.84%">
+      </div></div></div></figure>
+    <figure class="cell" data-g="bird" data-a="pigeon" tabindex="0"><div class="art"><div class="pic" style="--w:0.603"><figcaption>Pigeon</figcaption><img src="art/pigeon.png" alt=""></div></div></figure>
+
+    <figure class="cell" data-g="bird" data-a="rooster" tabindex="0"><div class="art"><div class="pic" style="--w:0.493"><figcaption>Rooster</figcaption><img src="art/rooster.svg" alt=""></div></div></figure>
+    <figure class="cell" data-g="bird" data-a="turkey" tabindex="0"><div class="art"><div class="pic" style="--w:0.643"><figcaption>Turkey</figcaption><img src="art/turkey.png" alt=""></div></div></figure>
+    <figure class="cell" data-g="bird" data-a="duck" tabindex="0"><div class="art"><div class="pic" style="--w:0.64"><figcaption>Duck</figcaption><img src="art/duck.png" alt=""></div></div></figure>
+    <figure class="cell" data-g="bird" data-a="quail" tabindex="0"><div class="art"><div class="pic" style="--w:0.61"><figcaption>Quail</figcaption><img src="art/quail.svg" alt=""></div></div></figure>
+
+    <figure class="cell" data-g="deer" data-a="deer" tabindex="0"><div class="art"><div class="pic" style="--w:0.725"><figcaption>Deer</figcaption><img src="art/deer.svg" alt=""></div></div></figure>
+    <figure class="cell" data-g="deer" data-a="elk" tabindex="0"><div class="art"><div class="pic" style="--w:0.695"><figcaption>Elk</figcaption><img src="art/elk.svg" alt=""></div></div></figure>
+    <figure class="cell" data-g="swine" data-a="boar" tabindex="0"><div class="art"><div class="pic" style="--w:0.79"><figcaption>Wild boar</figcaption><img src="art/boar.svg" alt=""></div></div></figure>
+    <figure class="cell" data-g="swine" data-a="pig" tabindex="0"><div class="art"><div class="pic" style="--w:0.725"><figcaption>Pig</figcaption><img src="art/pig.svg" alt=""></div></div></figure>
+
+    <figure class="cell" data-g="herd" data-a="sheep" tabindex="0"><div class="art"><div class="pic" style="--w:0.683"><figcaption>Sheep</figcaption><img src="art/sheep.svg" alt=""></div></div></figure>
+    <figure class="cell" data-g="herd" data-a="alpaca" tabindex="0"><div class="art"><div class="pic" style="--w:0.63"><figcaption>Alpaca</figcaption><img src="art/alpaca.svg" alt=""></div></div></figure>
+    <figure class="cell" data-g="herd" data-a="goat" tabindex="0"><div class="art"><div class="pic" style="--w:0.66"><figcaption>Goat</figcaption><img src="art/goat.png" alt=""></div></div></figure>
+    <figure class="cell" data-g="herd" data-a="camel" tabindex="0"><div class="art"><div class="pic" style="--w:0.85"><figcaption>Camel</figcaption><img src="art/camel.svg" alt=""></div></div></figure>
+
+    <figure class="cell" data-g="cattle" data-a="rabbit" tabindex="0"><div class="art"><div class="pic" style="--w:0.56"><figcaption>Rabbit</figcaption><img src="art/rabbit.svg" alt=""></div></div></figure>
+    <figure class="cell" data-g="cattle" data-a="cow" tabindex="0"><div class="art"><div class="pic" style="--w:0.79"><figcaption>Cow</figcaption><img src="art/cow.svg" alt=""></div></div></figure>
+    <figure class="cell" data-g="cattle" data-a="buffalo" tabindex="0"><div class="art"><div class="pic" style="--w:0.983"><figcaption>Buffalo</figcaption><img src="art/buffalo.svg" alt=""></div></div></figure>
+    <figure class="cell" data-g="cattle" data-a="bison" tabindex="0"><div class="art"><div class="pic" style="--w:0.87"><figcaption>Bison</figcaption><img src="art/bison.svg" alt=""></div></div></figure>
+  </div>
+</main>
+
+<script>
+/* Draws one wavy blob behind each group of cells.
+   1. Each cell becomes an inset rectangle; neighbouring cells of the same group get a bridge
+      so they fuse. The inset is what leaves the gap between groups.
+   2. Per group, a goo pass (blur + alpha threshold) rounds every corner, concave ones too,
+      so an L-shaped group still reads as one soft blob. Groups are gooed separately so they
+      never merge into each other.
+   3. All groups are then bent by ONE shared, slow wave (turbulence displacement). Because
+      neighbours ride the same wave, their edges curve together like puzzle pieces and the
+      gap between them stays roughly even. */
+(() => {
+  const NS = 'http://www.w3.org/2000/svg';
+  const board = document.getElementById('board');
+  const svg = document.getElementById('blobs');
+  const fx = document.getElementById('fx');
+  const groups = [...new Set([...document.querySelectorAll('.cell')].map(c => c.dataset.g))];
+
+  const el = (tag, attrs, parent) => {
+    const n = document.createElementNS(NS, tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  };
+
+  // the soft-corner pass, one per group (sizes are set in draw())
+  const goo = el('filter', {id: 'goo', x: '-20%', y: '-20%', width: '140%', height: '140%'}, fx);
+  const gooBlur = el('feGaussianBlur', {in: 'SourceGraphic', stdDeviation: '6', result: 'soft'}, goo);
+  el('feColorMatrix', {in: 'soft', values: '1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10'}, goo);
+
+  // the shared wave, applied once to every group together
+  const wave = el('filter', {id: 'wave', filterUnits: 'userSpaceOnUse'}, fx);
+  const waveNoise = el('feTurbulence', {type: 'fractalNoise', baseFrequency: '0.004', numOctaves: '2', seed: '11', result: 'noise'}, wave);
+  const waveMap = el('feDisplacementMap', {in: 'SourceGraphic', in2: 'noise', scale: '40', xChannelSelector: 'R', yChannelSelector: 'B'}, wave);
+
+  const all = el('g', {filter: 'url(#wave)'}, svg);
+  const layers = {};
+  groups.forEach(g => {
+    layers[g] = el('g', {filter: 'url(#goo)', fill: `var(--${g})`}, all);
+  });
+
+  /* ---------- rows: pack whole groups, never split one ----------
+     For N columns, every row is a set of whole groups whose cells add up to at most N.
+     A group bigger than N (the 5 birds on a phone) becomes an L: its first cells end one
+     row and the rest fill the row below, so it still touches itself (the Figma layout).
+     A small exhaustive search picks the packing with the least empty space (squared, so one
+     very empty row is worse than two slightly short ones), ties going to the original order.
+     Rows then stretch their cells to the full width, so there are no ragged edges. */
+  const grid = document.querySelector('.grid');
+  const G = groups.map(g => {
+    const cells = [...grid.querySelectorAll(`.cell[data-g="${g}"]`)];
+    return {g, cells, size: cells.length};
+  });
+
+  function pack(N) {
+    const n = G.length, memo = new Map();
+    const lexLess = (a, b) => { for (let k = 0; k < Math.min(a.length, b.length); k++) if (a[k] !== b[k]) return a[k] < b[k]; return a.length > b.length; };
+    function best(mask) {
+      if (!mask) return {cost: 0, plan: []};
+      if (memo.has(mask)) return memo.get(mask);
+      let i = 0; while (!((mask >> i) & 1)) i++;
+      const others = [];
+      for (let j = i + 1; j < n; j++) if ((mask >> j) & 1) others.push(j);
+      let res = {cost: Infinity, plan: []};
+      for (let s = 0; s < (1 << others.length); s++) {
+        const mem = [i];
+        others.forEach((o, k) => { if ((s >> k) & 1) mem.push(o); });
+        let used = 0, big = null, ok = true;
+        for (const m of mem) {
+          const sz = G[m].size;
+          if (sz > N) { if (big !== null || sz - N > N) { ok = false; break; } big = m; used += sz - N; }
+          else used += sz;
+        }
+        if (!ok || used > N) continue;
+        let rest = mask; for (const m of mem) rest &= ~(1 << m);
+        const sub = best(rest);
+        const cost = (N - used) ** 2 + sub.cost;
+        if (cost < res.cost - 1e-9 || (Math.abs(cost - res.cost) < 1e-9 && lexLess(mem, res.plan[0].mem))) {
+          res = {cost, plan: [{mem, big, used}, ...sub.plan]};
+        }
+      }
+      memo.set(mask, res);
+      return res;
+    }
+    const rows = []; let maxWaste = 0;
+    for (const {mem, big, used} of best((1 << n) - 1).plan) {
+      maxWaste = Math.max(maxWaste, N - used);
+      const row = [];
+      for (const m of mem) if (m !== big) row.push(...G[m].cells);
+      if (big !== null) {
+        const c = G[big].cells;
+        row.push(...c.slice(0, c.length - N));   // the head of the L sits at the end of this row
+        rows.push(row, c.slice(c.length - N));    // the rest fills the row below
+      } else rows.push(row);
+    }
+    return {rows, maxWaste};
+  }
+
+  let lastKey = '';
+  function layout() {
+    const W = grid.clientWidth;
+    const key = W + 'x' + innerHeight;
+    if (key === lastKey) return;
+    lastKey = key;
+
+    // phones keep the Figma's 4 across; wider screens take the most columns (~140px+ each)
+    // that still pack with at most one empty slot per row
+    let plan = null;
+    if (W >= 560) {
+      for (let N = Math.min(10, Math.max(4, Math.floor(W / 140))); N > 4 && !plan; N--) {
+        const p = pack(N);
+        if (p.maxWaste <= 1) plan = p;
+      }
+    }
+    plan = plan || pack(4);
+
+    grid.replaceChildren(...plan.rows.map(cells => {
+      const r = document.createElement('div');
+      r.className = 'row';
+      r.append(...cells);
+      return r;
+    }));
+
+    // row height: the natural 6:5 slot, stretched (up to 40%) so the page fills the screen
+    const across = Math.max(...plan.rows.map(r => r.length));
+    const capPad = parseFloat(getComputedStyle(plan.rows[0][0]).paddingTop);
+    const natural = (W / across) * 5 / 6 + capPad;
+    const top = grid.getBoundingClientRect().top + scrollY;
+    const bottomPad = parseFloat(getComputedStyle(board).paddingBottom);
+    const fill = (innerHeight - top - bottomPad) / plan.rows.length;
+    grid.style.setProperty('--rowH', Math.max(natural, Math.min(fill, natural * 1.4)) + 'px');
+  }
+
+  function draw() {
+    const b = board.getBoundingClientRect();
+    const cells = [...document.querySelectorAll('.cell')].map(c => {
+      const r = c.getBoundingClientRect();
+      return {g: c.dataset.g, x: r.left - b.left, y: r.top - b.top, w: r.width, h: r.height};
+    });
+    const cw = Math.min(...cells.map(c => c.w));
+    const pad = Math.max(4, cw * 0.055);          // half the gap between groups
+    const close = (a, b) => Math.abs(a - b) < 2;
+
+    // wave size follows the cell size, so phones and big screens look alike
+    const m = cw;                                  // generous margin so the wave never clips
+    for (const [k, v] of Object.entries({x: -m, y: -m, width: b.width + 2 * m, height: b.height + 2 * m})) wave.setAttribute(k, v);
+    waveNoise.setAttribute('baseFrequency', (1 / (cw * 2.2)).toFixed(5));
+    waveMap.setAttribute('scale', (cw * 0.48).toFixed(1));
+    gooBlur.setAttribute('stdDeviation', (pad * 1.5).toFixed(1));
+
+    for (const g of groups) {
+      const L = layers[g];
+      L.replaceChildren();
+      const mine = cells.filter(c => c.g === g);
+      const rect = (x, y, w, h) => el('rect', {x, y, width: w, height: h, rx: pad * 5}, L);
+
+      for (const c of mine) rect(c.x + pad, c.y + pad, c.w - 2 * pad, c.h - 2 * pad);
+
+      for (let i = 0; i < mine.length; i++) for (let j = 0; j < mine.length; j++) {
+        const a = mine[i], c = mine[j];
+        if (close(a.y, c.y) && close(a.x + a.w, c.x)) {           // side by side
+          el('rect', {x: a.x + a.w / 2, y: a.y + pad, width: (c.x + c.w / 2) - (a.x + a.w / 2), height: a.h - 2 * pad}, L);
+        }
+        if (close(a.y + a.h, c.y)) {                              // stacked, overlapping columns
+          const x0 = Math.max(a.x, c.x) + pad, x1 = Math.min(a.x + a.w, c.x + c.w) - pad;
+          if (x1 > x0) el('rect', {x: x0, y: a.y + a.h / 2, width: x1 - x0, height: (c.y + c.h / 2) - (a.y + a.h / 2)}, L);
+        }
+      }
+    }
+  }
+
+  layout();
+  draw();
+  addEventListener('resize', layout);
+  new ResizeObserver(() => { layout(); draw(); }).observe(board);
+  // the title font changes the title height, which changes how much room the rows get
+  document.fonts.ready.then(() => { lastKey = ''; layout(); draw(); });
+})();
+</script>
+</body>
+</html>
