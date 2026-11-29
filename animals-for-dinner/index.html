@@ -33,7 +33,7 @@ body{background:var(--paper);min-height:100vh;-webkit-font-smoothing:antialiased
 
 .title{position:relative;margin:0 0 clamp(28px,4.5vw,64px);text-align:center;
   font:900 clamp(48px,7.5vw,112px)/.95 "Londrina Solid",ui-rounded,system-ui,sans-serif;
-  color:#24201E;letter-spacing:.005em}
+  color:#45403B;letter-spacing:.005em}   /* dark warm grey: never pure black or white */
 
 /* Rows are built by the script below: whole groups are packed into rows (a group is never
    split), each row stretches its cells to the full width, and row height grows on tall
@@ -54,9 +54,14 @@ body{background:var(--paper);min-height:100vh;-webkit-font-smoothing:antialiased
   font:600 var(--cap)/1.3 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;
   color:#24201E;letter-spacing:.01em;
   opacity:0;transform:translate(-50%,4px);transition:opacity .18s ease,transform .18s ease}
-.cell:hover figcaption,.cell:focus figcaption{opacity:1;transform:translate(-50%,0)}
-.cell:hover .pic > img,.cell:hover .pic > .combo,.cell:focus .pic > img,.cell:focus .pic > .combo{transform:scale(1.05)}
-.cell:hover .pic > .bat,.cell:focus .pic > .bat{transform:rotate(-15deg) scale(1.05)}
+/* mouse: the name of the animal under the pointer (or keyboard focus) */
+@media (hover:hover){
+  .cell:hover figcaption,.cell:focus-visible figcaption{opacity:1;transform:translate(-50%,0)}
+  .cell:hover .pic > img,.cell:hover .pic > .combo,.cell:focus-visible .pic > img,.cell:focus-visible .pic > .combo{transform:scale(1.05)}
+  .cell:hover .pic > .bat,.cell:focus-visible .pic > .bat{transform:rotate(-15deg) scale(1.05)}
+}
+/* touch: a tap anywhere on the animals shows every name; another tap hides them */
+#board.names figcaption{opacity:1;transform:translate(-50%,0)}
 .combo{position:relative}
 .combo > img{display:block;width:100%;height:auto}
 .combo > img.eye{position:absolute}
@@ -286,6 +291,10 @@ body{background:var(--paper);min-height:100vh;-webkit-font-smoothing:antialiased
       }
     }
   }
+
+  // touch screens have no hover, so a tap toggles all the names at once
+  const touch = matchMedia('(hover: none)');
+  grid.addEventListener('click', () => { if (touch.matches) board.classList.toggle('names'); });
 
   layout();
   draw();

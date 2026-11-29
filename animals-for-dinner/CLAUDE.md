@@ -19,7 +19,9 @@ animals-for-dinner/
 ## How the page works
 - Title "Animals for dinner" in Londrina Solid (Google Fonts, weight 900), centred above the grid.
 - Phones (≤600px): #board has 20px padding on every side.
-- Animal names show on :hover / :focus (cells are tabindex=0 so a tap works). Each animal sits in
+- Colors: never pure #000 / #fff. Title is dark warm grey #45403B.
+- Names: with a mouse (hover:hover) the name of the hovered / keyboard-focused animal shows.
+  On touch (hover:none) a tap anywhere on the animals toggles #board.names = every name at once. Each animal sits in
   a .pic box sized by --w; its figcaption floats just above that box (bottom:100%), and the
   cell's top padding keeps room for it above the tallest animals.
 - Layout is done by JS (layout() in index.html): whole groups are packed into rows and never
