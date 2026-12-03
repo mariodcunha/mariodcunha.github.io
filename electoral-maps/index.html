@@ -283,7 +283,7 @@ html.dark #panel-in.rel04{--rel-h:#e8649c;--rel-nh:#2bb3ac;--rel-h-lt:#e19dba;--
 /* phones and touch screens (owner, 2026-11-26): scaling ~435 emoji at once is too heavy there and stutters, so faces only
    fade, quickly, and a changed face swaps in place (paintFaces) */
 @media (max-width:775px),(hover:none){#map-us text.face,#map-us text.face:not(.on){transform:none!important;transition:opacity .35s var(--ease)} #map-us text.face.on.swap{transform:none!important;transition:opacity .2s var(--ease)}}
-#map-india.sq .st-dot.hov{stroke:var(--bg);stroke-width:4.5;clip-path:inset(0) fill-box;transition:stroke-width .15s var(--ease),fill .45s var(--ease);transition-delay:0s!important}   /* Lok Sabha Seats: the hovered seat, as on the House map */
+#map-india.sq .st-dot.hov{stroke:var(--bg);stroke-width:4.5;clip-path:inset(-.4px) fill-box;transition:stroke-width .15s var(--ease),fill .45s var(--ease);transition-delay:0s!important}   /* Lok Sabha Seats: the hovered seat, as on the House map */
 svg.map{width:100%;min-width:560px;height:auto;display:block}
 /* India is Compact only: the compact map sits centred in the Map's taller frame, so pull it up toward the bar (and the
    legend up under it); % of the width, so it scales with the map (owner, 2026-10-11) */
@@ -344,7 +344,7 @@ svg.map text.in{fill:#fff} svg.map text.in.grey{fill:var(--muted)} svg.map text.
 #map-us.srace .alt-grid text:not(.sface){opacity:.45!important}   /* the state codes faint, so the faces stand out (owner, 2026-11-26) */ #map-india.rel .st-dot.hov{stroke-width:.86!important}   /* each map's usual hairline */
 #map-us.race .sq.hov-off,#map-india.rel .st-dot.hov-off{transition:none!important}   /* immediate both ways: on, and back the moment the pointer leaves (owner, 2026-11-26) */
 html.dark #map-us.race .sq.hov,html.dark #map-india.rel .st-dot.hov{fill:#a3a3a3!important}   /* softer flips (owner, 2026-11-26; were #292929 / #f1f1f1) */
-#map-us .sq{stroke-width:1px} #map-us .sq.hov{stroke:var(--bg);stroke-width:7px;clip-path:inset(0) fill-box;transition:stroke-width .15s var(--ease),fill .45s var(--ease)} #map-us .gov-ol{fill:none;stroke:var(--bg);stroke-width:7px;stroke-linejoin:miter;stroke-linecap:square;pointer-events:none}   /* Governors: the hovered state's block outlined round its edge only, the House's white inset at block scale (owner, 2026-11-27) */
+#map-us .sq{stroke-width:1px} #map-us .sq.hov{stroke:var(--bg);stroke-width:6px;clip-path:inset(-.5px) fill-box;transition:stroke-width .15s var(--ease),fill .45s var(--ease)} #map-us text.st-hov{font-weight:600!important} #map-us .gov-ol{fill:none;stroke:var(--bg);stroke-width:2px;stroke-linejoin:miter;stroke-linecap:square;pointer-events:none}   /* Governors: the hovered state's block outlined round its edge only, the House's white inset at block scale (owner, 2026-11-27) */
 /* India, each party group on its own (owner, 2026-11-24): .lit-inc, .lit-india (Congress allies), .lit-oth, .lit-nda (BJP allies),
    .lit-bjp. Margins shade a party and its allies alike, so there each square carries its own group (data-p); elsewhere its
    fill variable tells. Seats with no colour of their own fade too */
@@ -3733,7 +3733,7 @@ senSeatsOnly.addEventListener("change",()=>{if(usRace==="senate"&&countryOf(curr
   for(const k in HSQ) HSQ[k].forEach((e,j)=>own.set(e,[k,j]));
   const NAME={...US_FULL,NY:"New York",WI:"Wisconsin"};
   const ord=n=>n+(n%100>10&&n%100<14?"th":["th","st","nd","rd"][n%10]||"th");
-  let hov=null; const lit=e=>{if(hov===e) return; const o=hov, os=Array.isArray(o)?o:o?[o]:[]; for(const x of os){x.classList.add("hov-off"); x.classList.remove("hov"); requestAnimationFrame(()=>requestAnimationFrame(()=>x.classList.remove("hov-off")))} hov=e; (Array.isArray(e)?e:e?[e]:[]).forEach(x=>x.classList.add("hov"))};   // one square, or a state's whole block (Governors)   // hov-off: Race / Religion snap back, no fade
+  let hov=null; const lit=e=>{if(hov===e) return; const o=hov, os=Array.isArray(o)?o:o?[o]:[]; for(const x of os){x.classList.add("hov-off"); x.classList.remove("hov"); if(x.style.clipPath) x.style.clipPath=""; requestAnimationFrame(()=>requestAnimationFrame(()=>x.classList.remove("hov-off")))} hov=e; (Array.isArray(e)?e:e?[e]:[]).forEach(x=>x.classList.add("hov"))};   // one square, or a state's whole block (Governors)   // hov-off: Race / Religion snap back, no fade
   // Governors (owner, 2026-11-27): one white line round the hovered state's block, along its outer edge (not each square): the edges a
   // square shares with no square of its state, in map units, drawn over the map; half of it falls inside the block, half on the white gap
   // (owner, 2026-11-27) the line stays inside the block: it is clipped to the state's own squares, so only its inner half shows
@@ -3746,11 +3746,18 @@ senSeatsOnly.addEventListener("change",()=>{if(usRace==="senate"&&countryOf(curr
     if(!R.length) return; const near=(x,y,w)=>{for(const r of R) if(Math.abs(r[0]-x)<w*.6&&Math.abs(r[1]-y)<w*.6) return true; return false};
     let d=""; for(const [x0,y0,x1,y1] of R){const W=x1-x0, H=y1-y0;
       if(!near(x0,y0-H,W)) d+=`M${x0} ${y0}H${x1}`; if(!near(x0,y0+H,W)) d+=`M${x0} ${y1}H${x1}`; if(!near(x0-W,y0,W)) d+=`M${x0} ${y0}V${y1}`; if(!near(x0+W,y0,W)) d+=`M${x1} ${y0}V${y1}`}
-    const e=2*Math.abs(inv.a);   // 2 screen px past the squares (owner, 2026-11-27): covers their fill-coloured edge and the state's cut-out border, so nothing leaks past the white
+    const e=.5+Math.abs(inv.a);   // looks fully inside (owner, 2026-12-02): the clip reaches past the squares' own 1-unit fill-coloured edge (.5
+    // outside them) plus 1 screen px, so the white wholly covers the block's anti-aliased edge pixels; clipped exactly at the edge, the half-painted
+    // block and the half-painted white left a faint hairline there. What reaches past lies on the page colour, so nothing shows outside
     cp.replaceChildren(...R.map(([x0,y0,x1,y1])=>{const r=document.createElementNS(NS,"rect"); r.setAttribute("x",x0-e); r.setAttribute("y",y0-e); r.setAttribute("width",x1-x0+2*e); r.setAttribute("height",y1-y0+2*e); return r}));
-    ol.style.strokeWidth=(4*Math.abs(inv.a)).toFixed(2);   // 4 screen px, centred on the edge: 2px inside, 2px outside (thinner, owner 2026-11-27), whatever the map's scale
+    ol.style.strokeWidth=(4*Math.abs(inv.a)).toFixed(2);   // 4 screen px centred on the edge, its outer half clipped: 2px showing, inside the block, whatever the map's scale (owner, 2026-12-02)
+    ol.style.stroke="var(--bg)";   // the page colour for every state (owner, 2026-12-02; party colours tried first)
     ol.setAttribute("d",d)};
-  const off=()=>{box.classList.remove("on"); lit(null); outline(null)};
+  // the hovered state's name one weight heavier, 500 -> 600, in House, Senate, Governors and Units (owner, 2026-12-02): its plain
+  // label, its packed-map label, its Senate / Units block label, whichever is on show
+  const LH=k=>{usSvg.querySelectorAll("text.st-hov").forEach(t=>t.classList.remove("st-hov")); if(!k) return;
+    [LBL[k]?.e,PACK_US.PL[k]?.t,...(ALT[k]||[]).map(a=>a.t),LEG[k]?.t].forEach(t=>t&&t.classList.add("st-hov"))};
+  const off=()=>{box.classList.remove("on"); lit(null); outline(null); LH(null)};
   // Units (owner, 2026-11-11): the governor / Senate / House bar under the pointer, or a Trifecta's whole square, named the
   // same way: "Texas, Governor", "Texas, Senate", "Texas, House", "California, Trifecta (Governor, Senate, House)"
   const altOwn=new Map(), legOwn=new Map(), PART=["Governor","Senate","House","Trifecta (Governor, Senate, House)"];
@@ -3758,19 +3765,22 @@ senSeatsOnly.addEventListener("change",()=>{if(usRace==="senate"&&countryOf(curr
     if(usSvg.classList.contains("leg")&&legOn()&&hover.matches&&!narrow.matches){
       if(!legOwn.size) for(const k in LEG) LEG[k].p.forEach((e,i)=>legOwn.set(e,[k,i]));
       const lo=legOwn.get(ev.target); if(!lo) return off();
-      box.textContent=`${NAME[lo[0]]}, ${PART[lo[1]]}`; box.classList.add("on"); lit(ev.target); return}
+      const q=ev.target.getAttribute("d")?.match(/Q([\d.]+),([\d.]+) ([\d.]+),([\d.]+)/), rr=q?Math.max(Math.abs(q[3]-q[1]),Math.abs(q[4]-q[2])):0;
+      ev.target.style.clipPath=`inset(-1px round ${(rr+1).toFixed(2)}px) fill-box`;   // looks fully inside (owner, 2026-12-02): clipped to the bar's own rounded
+      // shape, 1 unit out so the white wholly covers its anti-aliased edge pixels; that 1 unit lies in the 3.5-unit page-colour gap between bars
+      box.textContent=`${NAME[lo[0]]}, ${PART[lo[1]]}`; box.classList.add("on"); lit(ev.target); LH(lo[0]); return}
     // Senate Race (owner, 2026-11-26): a seat names its senator, "<emoji> Name, ST"; the seat flips light / dark
     if(usSvg.classList.contains("seats")&&current==="senate"&&hover.matches&&!narrow.matches){   // Results and Margins too (owner, 2026-11-26)
       if(!altOwn.size) for(const k in ALT) ALT[k].forEach(({r},j)=>altOwn.set(r,[k,j]));
       const ao=altOwn.get(ev.target), y=usYear("senate"), sp=ao&&senPairs(y,ao[0])[ao[1]]; if(!sp?.p) return off();
       const who=SEN_REP[y]?.[ao[0]]?.split("|")[sp.i], face=SEN_FACE[y]?.[ao[0]]?.split("|")[sp.i];   // names: 2008 so far
       const lead=sp.m!=null?(sp.m>=100?", unopposed":`, +${Math.abs(sp.m).toFixed(1)}`):"";   // the lead in Results, Margins and Race alike (owner, 2026-11-27)
-      box.textContent=(who?`${face?face+" ":""}${who}, ${ao[0]}`:NAME[ao[0]])+lead; box.classList.add("on"); lit(ev.target); return}
+      box.textContent=(who?`${face?face+" ":""}${who}, ${ao[0]}`:NAME[ao[0]])+lead; box.classList.add("on"); lit(ev.target); LH(ao[0]); return}
     // Governors (owner, 2026-11-27): a state's block names its governor, "<emoji> Greg Abbott, TX, +12.3", in Results and Margins alike;
     // the whole block takes the hover
     if(current==="governors"&&!legOn()&&hover.matches&&!narrow.matches){const go=own.get(ev.target); if(!go) return off();
       const k=go[0], y=usYear("governors"), who=GOV_REP[y]?.[k], face=GOV_FACE[y]?.[k], m=GOV_MARGINS[y]?.[k];
-      box.textContent=(who?`${face?face+" ":""}${who}, ${k}`:NAME[k])+(m!=null?(m>=100?", unopposed":`, +${Math.abs(m).toFixed(1)}`):""); box.classList.add("on"); lit(null); outline(k); return}
+      box.textContent=(who?`${face?face+" ":""}${who}, ${k}`:NAME[k])+(m!=null?(m>=100?", unopposed":`, +${Math.abs(m).toFixed(1)}`):""); box.classList.add("on"); lit(null); outline(k); LH(k); return}
     // President District too (owner, 2026-11-22): the same squares in the same district order, so the same names
     const o=own.get(ev.target); if(!o||!(current==="house"||current==="president"&&usDist)||!hover.matches||narrow.matches) return off();
     const [k,j]=o, y=usYear(current), ds=HOUSE_MAPS[HOUSE_MAP_OF[y]]?.[k]?.split(","); if(!ds||j>=ds.length) return off();
@@ -3782,7 +3792,7 @@ senSeatsOnly.addEventListener("change",()=>{if(usRace==="senate"&&countryOf(curr
     const rep=current==="house"&&HOUSE_REP[y]?.[k]?.split("|")[d-1], face=current==="house"&&HOUSE_FACE[y]?.[k]?.split("|")[d-1];   // the face in Results and Margins too (owner, 2026-11-26)
     box.textContent=`${place}, ${k} ${ds.length===1?"at-large":d}${rep?"":lead}`;   // "El Paso, TX 16" (owner, 2026-11-10)
     if(rep) box.textContent+="\n"+(face?face+" ":"")+rep+lead;   // the winner on the next line, with the lead
-    box.classList.add("on"); lit(ev.target)});
+    box.classList.add("on"); lit(ev.target); LH(k)});
   usSvg.addEventListener("pointerleave",off);
 })();   // phones: tap the map to show or hide the state labels
 // Web, every map: hovering a side of the tally fades the rest of the map (.lit-<side>), with a hand cursor. A side is its
