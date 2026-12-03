@@ -3782,6 +3782,9 @@ senSeatsOnly.addEventListener("change",()=>{if(usRace==="senate"&&countryOf(curr
       const k=go[0], y=usYear("governors"), who=GOV_REP[y]?.[k], face=GOV_FACE[y]?.[k], m=GOV_MARGINS[y]?.[k];
       box.textContent=(who?`${face?face+" ":""}${who}, ${k}`:NAME[k])+(m!=null?(m>=100?", unopposed":`, +${Math.abs(m).toFixed(1)}`):""); box.classList.add("on"); lit(null); outline(k); LH(k); return}
     // President District too (owner, 2026-11-22): the same squares in the same district order, so the same names
+    // President, by state (owner, 2026-12-02): only the state's name goes heavier; no inset on its squares, no name box
+    if(current==="president"&&!usDist&&hover.matches&&!narrow.matches){const po=own.get(ev.target); if(!po) return off();
+      box.classList.remove("on"); lit(null); outline(null); LH(po[0]); return}
     const o=own.get(ev.target); if(!o||!(current==="house"||current==="president"&&usDist)||!hover.matches||narrow.matches) return off();
     const [k,j]=o, y=usYear(current), ds=HOUSE_MAPS[HOUSE_MAP_OF[y]]?.[k]?.split(","); if(!ds||j>=ds.length) return off();
     const m=HOUSE_MAP_OF[y], d=+ds[j], place=HOUSE_PLACES[+HOUSE_PLACE[m]?.[k]?.split(",")[d-1]]??NAME[k];

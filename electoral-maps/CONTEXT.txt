@@ -3346,6 +3346,7 @@ STATUS / NEXT
 - House district hover (2026-12-02): the hovered square's page-colour stroke is now 6: 3 inside (was 7: 3.5 inside). Clipped .5 unit outside the square (clip-path inset(-.5px) fill-box) so the white wholly covers its anti-aliased edge pixels; that .5 lies within the 1-unit white line between squares (each square's own 1-unit page-colour stroke), so nothing shows outside. A full 1-unit outside part was tried and dropped: it ate into the neighbours. Same rule (#map-us .sq.hov) serves President District.
 - State name on hover (2026-12-02): in House (and President District), Senate, Governors and Units, the hovered state's name goes one weight heavier, 500 -> 600 (class st-hov on LBL[k].e, PACK_US.PL[k].t, ALT[k][].t and LEG[k].t, whichever shows; LH(k) in distHover, cleared in off()).
 - Lok Sabha seat hover (2026-12-02): the hovered square's page-colour stroke (4.5, so 2.25 inside) is clipped .4 unit outside it (clip-path inset(-.4px) fill-box) instead of at its edge, so the white wholly covers its anti-aliased edge pixels; the .4 lies within the .86-unit page-colour line between seats, so nothing shows outside. Same fix as House / Units / Governors.
+- President hover, by state (2026-12-02): only the hovered state's name goes one weight heavier (LH); its squares get no inset and no name box shows. President District keeps the House square hover.
 - Possible next steps: per-state numbers on hover/tap (the owner removed the
   label hover earlier, so ask first).
 - Page <title> is "Electoral Maps" (was "USA Electoral 2024").
