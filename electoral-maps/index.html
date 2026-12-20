@@ -242,6 +242,9 @@ html.dark #panel-in.rel04{--rel-h:#e8649c;--rel-nh:#2bb3ac;--rel-h-lt:#e19dba;--
 .lk .lock rect{fill:currentColor} .lk .lock .sh{fill:none;stroke:currentColor;stroke-width:1.9;transform-origin:11px 8px;transform:translateY(-2.2px) rotate(24deg);transition:transform .28s cubic-bezier(.34,1.56,.64,1)}
 .lk.lock-d .lock.d,.lk.lock-r .lock.r{opacity:1;transform:none;transition:opacity .15s,transform .25s cubic-bezier(.34,1.56,.64,1)}
 .lk.lock-d .lock.d .sh,.lk.lock-r .lock.r .sh{transform:none;transition-delay:.18s}
+/* stuck (.head.flat, the year beside the title on one line): the locks stand outside the whole line, the left one before the year
+   (not over it), the right one after the title; unstuck they go back beside the title (owner, 2026-12-21) */
+.head.flat .cand.mid .lk{position:static}
 #mini .cand.mid .lk{position:static} #mini .lk .lock{width:14px;height:14px;margin-top:-7.5px}   /* pinned: outside "2026 House margins" */
 @media (max-width:775px){.lk .lock{width:12px;height:12px;margin-top:-6.5px} .lk{--lk-gap:5px}}   /* phones: a tiny lock too (owner, 2026-11-26) */
 /* pinned bar (owner, 2026-11-17): the centre label on one line, "2026 House results", at the names' size; the year no bigger */
@@ -2008,10 +2011,16 @@ function setUSRoute(race,animate,year){
 // Each is a grey square as wide as a Senate Race block (36) with its face at that block's size (28.8); hovering one names it just
 // below, and the row stays. Electoral view only (District uses that spot for its district names)
 // (owner, 2026-12-15) each contender's states: hovering or clicking one redraws the projection with those states won by their party
-// (solid, counted in the totals); Harris and Trump Jr. change nothing. Hover previews; a click keeps it (click again to clear)
-const CONTENDERS=[["Kamala Harris","👩🏽","d",""],["Gavin Newsom","👨🏻","d","WI MI PA"],["Pete Buttigieg","👨🏻","d","MI OH IN AZ"],
-  ["Jon Ossoff","👨🏻","d","WI MI PA OH GA NC"],["Josh Shapiro","👨🏻","d","WI MI OH PA"],
-  ["JD Vance","🧔🏻‍♂️","r","WI OH SC"],["Marco Rubio","👨🏽","r","TX WI MI GA"],["Donald Trump Jr.","🧔🏻‍♂️","r",""]];
+// (solid, counted in the totals); Trump Jr. changes nothing. Harris (owner, 2026-12-21): Leaning R (light red) in TX, IA, OH, PA, Leaning D
+// (light blue) in AZ and every other toss-up. Newsom (2026-12-21): Leaning D in WI MI AZ OH PA TX, Leaning R in GA NC SC, IA stays a toss-up. Buttigieg (2026-12-21): Leaning D in MI IN OH TX IA,
+// Leaning R in GA NC SC WI; AZ, PA stay toss-ups. Ossoff (2026-12-21): Leaning D in AZ TX IA GA NC WI MI PA, Leaning R in SC OH.
+// Shapiro (2026-12-21): Leaning D in AZ NC SC WI MI, Leaning R in TX IA GA; OH, PA stay toss-ups.
+// Vance (2026-12-21): Leaning R in AZ NC GA OH WI IA, Leaning D in TX PA MI; SC stays a toss-up.
+// Rubio (2026-12-21): Leaning R in WI OH GA NC TX, Leaning D in MI PA AZ IA; SC stays a toss-up.
+// Trump Jr. (2026-12-21): Leaning R in SC only, Leaning D in every other toss-up ({d, r, D, R, rest}: the listed states to each, the remaining toss-ups to "rest"). Hover previews; a click keeps it (click again to clear)
+const CONTENDERS=[["Kamala Harris","👩🏽","d",{R:"TX IA OH PA",rest:"D"}],["Gavin Newsom","👨🏻","d",{D:"WI MI AZ OH PA TX",R:"GA NC SC"}],["Pete Buttigieg","👨🏻","d",{D:"MI IN OH TX IA",R:"GA NC SC WI"}],
+  ["Jon Ossoff","👨🏻","d",{D:"AZ TX IA GA NC WI MI PA",R:"SC OH"}],["Josh Shapiro","👨🏻","d",{D:"AZ NC SC WI MI",R:"TX IA GA"}],
+  ["JD Vance","🧔🏻‍♂️","r",{R:"AZ NC GA OH WI IA",D:"TX PA MI"}],["Marco Rubio","👨🏽","r",{R:"WI OH GA NC TX",D:"MI PA AZ IA"}],["Donald Trump Jr.","🧔🏻‍♂️","r",{R:"SC",rest:"D"}]];
 let contG=null, contPick=null, contSel=-1, contHov=-1;
 function contenders(on){
   const Z=36, G=2, GAP=14;   // square, gap between squares, gap between the parties
@@ -2037,8 +2046,14 @@ function contShow(redraw=true){
   if(i>=0){name.textContent=CONTENDERS[i][0]; name.setAttribute("x",contG.querySelectorAll(".cont")[i]._cx); name.setAttribute("y",36+6);
     name.style.fontSize=(13/Math.abs(usSvg.getScreenCTM()?.a||1)).toFixed(2)+"px"}
   name.classList.toggle("on",i>=0);
-  const st=i>=0&&CONTENDERS[i][3]?{s:new Set(CONTENDERS[i][3].split(" ")),p:CONTENDERS[i][2]}:null;
-  const same=(st?.p+[...(st?.s||[])].join())===(contPick?.p+[...(contPick?.s||[])].join());
+  // a contender's map: state (or ME2 / NE2) -> party. A string: those states to the contender's party; {d, r, rest}: the listed
+  // states to each party, then every other toss-up ("v") to rest
+  const spec=i>=0?CONTENDERS[i][3]:"", m={};
+  if(typeof spec==="string") spec.split(" ").filter(Boolean).forEach(k=>m[k]=CONTENDERS[i][2]);
+  else {for(const p of ["d","r","D","R"]) (spec[p]||"").split(" ").filter(Boolean).forEach(k=>m[k]=p);
+    if(spec.rest) for(const k in PROJ28) if(PROJ28[k]==="v"&&!(k in m)&&!(k.length>2&&k.slice(0,2) in m)) m[k]=spec.rest}
+  const st=Object.keys(m).length?{m}:null, key=o=>o?JSON.stringify(Object.entries(o.m).sort()):"";
+  const same=key(st)===key(contPick);
   contPick=st; if(redraw&&!same&&current==="president"&&usFut) setUSNow("president",true)}
 function setUSNow(race,animate,year=usYear(race),mapOnly=false){
   const panel=document.getElementById("panel-us"), diff=CENSUS_DIFF[censusOf(year)];
@@ -2059,7 +2074,7 @@ function setUSNow(race,animate,year=usYear(race),mapOnly=false){
   for(const k in ESQ){
     const n=(CH_N[k]||0)+(diff[k]||0), hs=HSQ[k]||[];
     if(race==="president"&&fut){   // 2028: Likely D / Likely R (light), toss-up grey
-      const P=key=>contPick?.s.has(key)?contPick.p:PROJ28[key];   // a contender's states go to their party (owner, 2026-12-15)
+      const P=key=>contPick?.m[key]??PROJ28[key];   // a contender's states go to their party (owner, 2026-12-15)
       const W=j=>j===1&&(k==="ME"||k==="NE")?P(k+"2"):P(k), F=w=>w==="v"?"var(--house)":PARTY_FILL[w]||ALT_PROJ[w];
       hs.forEach((e,j)=>{const w=W(j); paint(e,j<n,F(w)); if(j<n) c[w]++});
       ESQ[k].forEach(e=>{const w=P(k); paint(e,k==="DC",F(w)); c[w]++});   // senator votes: counted, not drawn; DC's three drawn
