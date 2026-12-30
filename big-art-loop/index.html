@@ -962,8 +962,8 @@ const nextStop = () => { const y = scrollY + 2; for (let i = 0; i < STOPS.length
 const prevStop = () => { const y = scrollY - 2; for (let i = STOPS.length-1; i >= 0; i--) if (scrollFor(i) < y) return i; return -1; };
 // how long a walk takes: a little slow, and longer walks take longer (pace is ms per screen-height of walk)
 const walkMs = (len, pace) => clamp(900 + len*pace, 900, 6500);
-const ARROW_PACE = 1000, PLAY_PACE = 1600;   // Play is for watching, so it walks slower than the arrows
-function stepTo(dir, done, pace = ARROW_PACE){
+const PACE = 1600;   // the same slow, steady walk for the arrows and for Play
+function stepTo(dir, done, pace = PACE){
   const n = STOPS.length, t = nowT();
   if (dir > 0){
     let i = nextStop();
@@ -999,11 +999,11 @@ function playUI(){
 function advance(){
   if (playState !== "playing") return;
   const atEnd = nextStop() < 0 && scrollY >= END() - 2;
-  if (nextStop() < 0 && !atEnd) return stepTo(1, stop, PLAY_PACE);   // last piece done: pull back out to the whole loop, then stop
+  if (nextStop() < 0 && !atEnd) return stepTo(1, stop, PACE);   // last piece done: pull back out to the whole loop, then stop
   stepTo(1, i => {
     const ms = i < 0 ? LINGER_PHOTO : !cards[i].querySelector(".photo img") ? LINGER_BLANK : STOPS[i].photo ? LINGER_ME : LINGER_PHOTO;
     dwell = setTimeout(advance, ms);
-  }, PLAY_PACE);
+  }, PACE);
 }
 let fromTop = false;   // set by Stop: the next Play starts the loop over (Pause + Play just carries on)
 function play(){

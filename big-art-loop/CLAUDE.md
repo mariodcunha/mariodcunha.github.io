@@ -110,7 +110,7 @@ big-art-loop/
     jumps straight past that part (the card goes away instantly) and animates only the walk,
     (inverting the walk's own inOut, so it sets off at once and eases only into the arrival), then settles into the next hold
     with a plain scroll so the card still pops in. Mario wants the walk itself a little slow,
-    not a wait before it: walkMs = 900 + walk length × pace, ARROW_PACE 1000, PLAY_PACE 1600. Play walks to each piece and stands there LINGER_ME 3 s (Mario in the photo), LINGER_PHOTO 1.5 s (official
+    not a wait before it: walkMs = 900 + walk length × PACE (1600), the same for the arrows and for Play. Play walks to each piece and stands there LINGER_ME 3 s (Mario in the photo), LINGER_PHOTO 1.5 s (official
     photo) or LINGER_BLANK 1 s (no photo, or it failed to load); it becomes Pause, and a Stop button
     slides out to its left in the same pill. Pause holds wherever it is (mid-walk too); Stop
     folds the pill back to just Play and stays put; the next Play after a Stop starts the
