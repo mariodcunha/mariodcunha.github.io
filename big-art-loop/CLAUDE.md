@@ -102,6 +102,21 @@ big-art-loop/
   clicks reach the Polaroid links underneath.
 - Header "My Big Art Loop" + a counter ("1 / 27", then "27 pieces" at the end).
 - Beyond scrolling (viewers still need none of this, but it's there):
+  - Arrow buttons (bottom centre) and a Play pill (bottom right), Mario's request 2026-12-31:
+    grey translucent circles, off-white icons. ‹ › glide the page scroll to the previous / next
+    piece (glideTo: the camera just follows the scroll, so it is the same walk as scrolling).
+    After the last piece › pulls out to the whole loop; from there it goes round again.
+    A press reacts at once: the camera stands still for a piece's whole hold, so stepTo()
+    jumps straight past that part (the card goes away instantly) and animates only the walk,
+    (inverting the walk's own inOut, so it sets off at once and eases only into the arrival), then settles into the next hold
+    with a plain scroll so the card still pops in. Mario wants the walk itself a little slow,
+    not a wait before it: walkMs = 900 + walk length × pace, ARROW_PACE 1000, PLAY_PACE 1600. Play walks to each piece and stands there LINGER_ME 3 s (Mario in the photo), LINGER_PHOTO 1.5 s (official
+    photo) or LINGER_BLANK 1 s (no photo, or it failed to load); it becomes Pause, and a Stop button
+    slides out to its left in the same pill. Pause holds wherever it is (mid-walk too); Stop
+    folds the pill back to just Play and stays put; the next Play after a Stop starts the
+    loop over from the top (Pause then Play carries on from where it was). Any click elsewhere on the page while
+    playing only pauses it (capture-phase listener, swallows the click). Wheel, touch or keys
+    also pause it; opening a drawer pauses it. The last piece ends the play on the whole loop.
   - Space scrolls a screen at a time. That's the browser's own behaviour, nothing in the
     page touches it — Mario likes it, so don't add a keydown handler that swallows it.
   - Esc closes the drawer if one is open; otherwise it puts the loop back at the start
@@ -142,9 +157,18 @@ Oceanside → back into the park, ending at Naga):
   { title, url, lngLat: [lng, lat], photo: "photos/x.jpg" | null, tilt }
 - The walk between consecutive stops is worked out automatically: each stop is
   snapped to WALK_ROUTE and the route is followed the shorter way round.
-- Mario's photos so far: kind.jpg, smile.jpg, robot.jpg (Dr. Fisherian's). Everything else is
+- Mario's photos so far (9 hearts): robot, aurora, aliensquid (Corpus), whale (Echoes),
+  nakedlady (R-Evolution), mermaid (Coralee), axismundi, smile, kind. Everything else is
   null, so those Polaroids show the official bigartloop.org photo. Adding a photo path to a
-  stop replaces the official one with Mario's. A stop with a photo also gets a heart pin.
+  stop replaces the official one with Mario's (always the one with his face). A stop with a
+  photo also gets a heart pin.
+- Art drawer photo carousel (Mario's request, 2026-12-31): for a heart stop the drawer photo
+  is two slides with two dots below (swipe, or tap a dot): first the art, then `photo` (him
+  with it). The first slide is always the official photo (Mario asked for the official one
+  over his own shot of the art whenever it exists). Non-heart stops: one photo, no dots.
+- Axis Mundi (HYBYCOZO, Alamo Square) was added 2026-12-31: a new pin on the official map,
+  placed between Wood Line and An Attempted Murder by its position along WALK_ROUTE.
+  The site now has 52 stops.
 - The 24 Other SF Art pieces have `url: null` and an `artist` field instead of an ART entry:
   they have no page on bigartloop.org and no photo, so their Polaroids are blank gray
   squares and their drawer shows only title + artist, with "Read more" hidden.

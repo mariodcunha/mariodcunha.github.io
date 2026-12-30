@@ -68,11 +68,38 @@ h1{margin:0;font-weight:800;font-size:clamp(1.25rem,2.6vw,1.6rem);letter-spacing
   font-weight:700;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:#7A5B12;line-height:1;white-space:nowrap}
 .count{font-weight:600;font-size:.95rem;color:var(--muted);font-variant-numeric:tabular-nums}
 
-.hint{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 34px);z-index:5;
+.hint{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 104px);z-index:5;
   text-align:center;font-size:1rem;color:var(--muted);pointer-events:none}
 .hint span{background:rgba(243,244,239,.85);padding:4px 10px;border-radius:999px}
 .hint svg{display:block;margin:8px auto 0;animation:nudge 1.8s ease-in-out infinite}
 @keyframes nudge{50%{transform:translateY(5px)}}
+
+/* Getting around without scrolling: previous / next piece, and play through the loop */
+.nb{flex:none;width:44px;height:44px;padding:0;border:0;border-radius:50%;display:grid;place-items:center;
+  background:rgba(91,101,112,.55);color:var(--paper);cursor:pointer;
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:background .2s,opacity .2s}
+.nb:hover{background:rgba(70,78,88,.72)}
+.nb:focus-visible{outline:2px solid var(--pin);outline-offset:3px}
+.nb:disabled{opacity:.35;cursor:default;background:rgba(91,101,112,.55)}
+.nb svg{width:20px;height:20px;display:block}
+.nav-arrows{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 40px);z-index:6;
+  translate:-50% 0;display:flex;gap:12px}
+/* the play button is one grey pill: Play alone, or Stop + Pause/Play once it's running.
+   It's anchored on the right, so opening it grows it to the left. */
+.nav-play{position:fixed;right:22px;bottom:calc(env(safe-area-inset-bottom,0px) + 40px);z-index:6;
+  display:flex;justify-content:flex-end;width:44px;height:44px;border-radius:22px;overflow:hidden;
+  background:rgba(91,101,112,.55);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+  transition:width .35s cubic-bezier(.3,1.25,.5,1)}
+.nav-play.open{width:88px}
+.nav-play .nb{background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+.nav-play .nb:hover{background:rgba(27,31,36,.18)}
+.nav-stop{opacity:0;transition:opacity .2s}
+.nav-play.open .nav-stop{opacity:1;transition-delay:.12s}
+.nav-play .ic-pause{display:none}
+.nav-play.playing .ic-play{display:none}
+.nav-play.playing .ic-pause{display:block}
+html.drawer-open .nav-arrows,html.drawer-open .nav-play{visibility:hidden}
+@media (prefers-reduced-motion: reduce){.nav-play,.nav-stop{transition:none}}
 
 .polaroid{position:absolute;left:50%;top:0;margin:0;z-index:4;
   width:min(340px,76vw,calc(76svh - 200px));
@@ -119,6 +146,16 @@ html.drawer-open #drawer{transform:none;visibility:visible;transition:transform 
 .dr-photo{margin:20px 0 0}
 .dr-photo .frame{aspect-ratio:4/3;background:#E4E8E9;overflow:hidden;border-radius:6px}
 .dr-photo img{width:100%;height:100%;object-fit:cover;display:block}
+/* the hearts get two slides (the art, then me with it): swipe, or tap a dot */
+.dr-slides{display:flex;height:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
+  scrollbar-width:none;overscroll-behavior-x:contain}
+.dr-slides::-webkit-scrollbar{display:none}
+.dr-slides img{flex:0 0 100%;scroll-snap-align:center}
+.dr-dots{display:flex;justify-content:center;gap:8px;margin-top:10px}
+.dr-dots button{width:8px;height:8px;padding:0;border:0;border-radius:50%;background:#D5D9D4;cursor:pointer;
+  transition:background .2s,scale .2s}
+.dr-dots button[aria-selected="true"]{background:var(--heart);scale:1.15}
+.dr-dots button:focus-visible{outline:2px solid var(--pin);outline-offset:3px}
 .dr-photo figcaption{margin-top:6px;font-size:.78rem;color:var(--muted);line-height:1.35}
 .dr-note{margin:18px 0 0;padding:10px 12px;border-radius:8px;background:#FFF4D6;font-size:.92rem;line-height:1.45}
 .dr-body h3{margin:24px 0 8px;font-size:.78rem;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
@@ -168,6 +205,15 @@ html.drawer-open #drawer{transform:none;visibility:visible;transition:transform 
   <span class="count" id="count" aria-live="polite"></span>
 </header>
 
+<nav class="nav-arrows" aria-label="Pieces">
+  <button class="nb" id="nav-prev" type="button" aria-label="Previous piece"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button class="nb" id="nav-next" type="button" aria-label="Next piece"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+</nav>
+<div class="nav-play" id="nav-play" role="group" aria-label="Play through the loop">
+  <button class="nb nav-stop" id="nav-stop" type="button" aria-label="Stop" tabindex="-1"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="6.5" width="11" height="11" rx="2"/></svg></button>
+  <button class="nb" id="nav-toggle" type="button" aria-label="Play"><svg class="ic-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.5 5.6v12.8c0 .8.9 1.3 1.6.8l9.6-6.4c.6-.4.6-1.2 0-1.6L10.1 4.8c-.7-.5-1.6 0-1.6.8z"/></svg><svg class="ic-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6.5" y="5" width="4" height="14" rx="1.3"/><rect x="13.5" y="5" width="4" height="14" rx="1.3"/></svg></button>
+</div>
+
 <div class="hint" id="hint"><span>Scroll to follow the loop</span>
   <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
 </div>
@@ -185,7 +231,9 @@ html.drawer-open #drawer{transform:none;visibility:visible;transition:transform 
     <p class="dr-status">On display now</p>
     <h2 id="dr-title"></h2>
     <p class="dr-artist"></p>
-    <figure class="dr-photo"><div class="frame"><img alt=""></div><figcaption></figcaption></figure>
+    <figure class="dr-photo"><div class="frame"><div class="dr-slides"><img alt=""><img alt=""></div></div>
+      <div class="dr-dots" role="tablist" aria-label="Photos"><button type="button" role="tab" aria-label="Photo of the art"></button><button type="button" role="tab" aria-label="Photo of me with it"></button></div>
+      <figcaption></figcaption></figure>
     <p class="dr-note"></p>
     <h3>About the piece</h3>
     <p class="dr-about"></p>
@@ -262,6 +310,8 @@ const STOPS = [
     lngLat: [-122.434421, 37.805707], photo: null, tilt: -2.4 },
   { title: "Wood Line", url: null, artist: "Andy Goldsworthy",
     lngLat: [-122.448594, 37.793186], photo: null, tilt: 2.3 },
+  { title: "Axis Mundi", url: "https://www.bigartloop.org/hybycozo-axis-mundi",
+    lngLat: [-122.434835, 37.776325], photo: "photos/axismundi.jpg", tilt: 1.4 },
   { title: "An Attempted Murder", url: "https://www.bigartloop.org/jack-champion-an-attempted-murder",
     lngLat: [-122.447411, 37.77229], photo: null, tilt: 1.1 },
   { title: "Seed of Self", url: "https://www.bigartloop.org/kate-raudenbush-seed-of-self",
@@ -329,6 +379,7 @@ const ART = {
   "https://www.bigartloop.org/mark-deem-wheres-the-ball-the-jax": {"title": "Where’s the Ball? (The Jax)", "artist": "Mark Deem (lead artist) and Kevin Byall (co-designer and fabricator), Misfit Toys", "location": "In front of the Conservatory of Flowers - Golden Gate Park, San Francisco, CA", "partners": "Building 180, San Francisco Recreation and Parks Department, Illuminate the Arts", "photo": "https://images.squarespace-cdn.com/content/v1/6890f8681136e63fbedfce79/11eb902b-e773-47db-9821-a2a05fd0f4ad/Wheres-the-ball-jax-photoby-misfit-toys.jpeg?format=1000w", "credit": "Masaki Omori; Misfit Toys", "links": [["Website", "https://misfittoys.art/"], ["Instagram", "https://www.instagram.com/misfittoyscrew/"]], "about": "A classic toy jack, blown up about 85 times in steel and scattered across the lawn in front of the Conservatory of Flowers. The pieces are low enough to sit on and wide enough to crawl under. Mark Deem got the idea after finding an antique jack inside the wall of a 1930s cottage. The title is the old joke that the ball is always the first thing you lose."},
   "https://www.bigartloop.org/traces-in-order-to-remember-le-retour-des-soleis": {"title": "Traces in Order to Remember + Le Retour des Soleils", "artist": "Betsabeé Romero", "location": "On JFK Drive as part of the Golden Mile in Golden Gate Park in San Francisco. On JFK Drive and Conservatory Drive East", "installed": "August 2025", "partners": "San Francisco Recreation & Parks Department, Sijbrandij Foundation, Building 180, Illuminate", "photo": "https://images.squarespace-cdn.com/content/v1/6890f8681136e63fbedfce79/da3fdbac-a265-42ea-bacb-4d6e8146b8fa/_J1A5514.jpg?format=1000w", "credit": "Masaki Omori", "links": [["Website", "https://www.betsabeeromero.com/"], ["Instagram", "https://www.instagram.com/betsabee_romero/"]], "about": "A group of large sculptures by Mexican artist Betsabeé Romero near the east end of JFK Promenade. Romero transforms everyday industrial objects, like car tires and car parts, with carved and gilded patterns drawn from Indigenous and traditional Mexican art. Her work touches on migration, movement and memory.", "note": "Being refurbished (as of July 2026) and set to return to the Golden Mile."},
   "https://www.bigartloop.org/kate-raudenbush-seed-of-self": {"title": "Seed of Self", "artist": "Kate Raudenbush", "location": "The Panhandle West Entry, San Francisco, CA", "installed": "May 2026", "partners": "Building 180, SF Rec & Park", "photo": "https://images.squarespace-cdn.com/content/v1/6890f8681136e63fbedfce79/6289332b-4a2a-406e-99a7-7d8a5a2aee00/Seed+of+Self+by+Kate+Raudenbush+Photo+Credit+Masaki+Omori+%40iromo_11.jpeg?format=1000w", "credit": "Masaki Omori", "links": [["KateRaudenbush.com", "https://www.kateraudenbush.com/"], ["Incantoexhibit.com", "https://www.incantoexhibit.com/"], ["Instagram", "https://www.instagram.com/kateraudenbush/"]], "about": "A giant seed split into two halves at the Panhandle’s west entrance. The “past” half wraps a mirrored sphere in a laser-cut brass mandala; the “future” half is an open, unfinished frame. A wooden bench sits between them, so you literally sit in the present. At night the seed glows from within."},
+  "https://www.bigartloop.org/hybycozo-axis-mundi": {"title": "Axis Mundi", "artist": "HYBYCOZO (Serge Beaulieu and Yelena Filipchuk)", "location": "Alamo Square, San Francisco, CA", "installed": "October 2026", "partners": "San Francisco Recreation & Parks Department, Building 180", "photo": "https://images.squarespace-cdn.com/content/v1/6890f8681136e63fbedfce79/74625503-e4ad-4268-b1a1-712a4772029b/Axis-Mundi-hybycozo-by-masaki-omori-10.jpeg?format=1000w", "credit": "Masaki Omori", "links": [["Website", "https://www.hybycozo.com/"], ["Instagram", "https://www.instagram.com/hybycozo/"]], "about": "A cluster of laser-cut truncated octahedrons, the space-filling shape of fluorite crystals, on the hill at Alamo Square. Light pours through the patterned panels and throws shifting shadows, a little lesson in the geometry hiding inside nature."},
   "https://www.bigartloop.org/jack-champion-an-attempted-murder": {"title": "An Attempted Murder", "artist": "Jack Champion", "location": "The Panhandle, San Francisco, CA", "installed": "May 2026", "partners": "Building 180, San Francisco Recreation & Parks Department", "photo": "https://images.squarespace-cdn.com/content/v1/6890f8681136e63fbedfce79/d6e683c3-3ee0-4830-89ab-65949daa7d6c/Attempted+Murder+by+Jack+Champion_Photo+Credit+Masaki+Omori+%40iromo_5.jpeg?format=1000w", "credit": "Masaki Omori; Jeff Song and Mark Rightmire", "links": [["Instagram", "https://www.instagram.com/jackchampionart/"]], "about": "Two giant crows, Tom and Lucinda, face off in the Panhandle, where real crows gather. Their posture reads like an argument, but they’re still facing each other. It’s a funny, slightly uneasy picture of staying in conversation through conflict, and the title plays on “a murder of crows.”"},
   "https://www.bigartloop.org/griffin-loop-launch-intention": {"title": "Launch Intention", "artist": "Griffin Loop", "location": "Marina Green Triangle San Francisco, CA", "partners": "Building 180, San Francisco Recreation & Parks Department", "photo": "https://images.squarespace-cdn.com/content/v1/6890f8681136e63fbedfce79/0bd5fc9c-8378-4e53-8269-e809f36ab9bf/Launch+Intention+by+Griffin+Loop_Photo+Credit+Masaki+Omori+%40iromo_2.jpeg?format=1000w", "credit": "Masaki Omori", "links": [["Website", "https://launchintention.com/"], ["Instagram", "https://www.instagram.com/griffinloop/"]], "about": "A monumental paper airplane on the Marina Green, under skies full of birds and Fleet Week jets. Griffin Loop turns a childhood toy into a quiet question: what are you ready to launch?"},
   "https://www.bigartloop.org/desert-shark": {"title": "Desert Shark", "artist": "Peter Hazel", "location": "Port of San Francisco at Pier 45 Plaza", "installed": "October 2025", "partners": "San Francisco Port, Sijbrandij Foundation, Building 180", "photo": "https://images.squarespace-cdn.com/content/v1/6890f8681136e63fbedfce79/c1218342-1010-44c7-93ec-71d26cb6838b/Desert+Shark_Masaki_J1A3551_min.jpg?format=1000w", "credit": "Masaki Omori", "links": [["Website", "https://www.peterhazel.com"], ["Instagram", "https://www.instagram.com/peterhazelart"]], "about": "A big, playful shark covered in hand-laid tile mosaic over a steel frame, by Nevada artist Peter Hazel. It first appeared at Burning Man and now sits at Pier 45 near Fisherman’s Wharf, a nod to the neighborhood’s fishing history."},
@@ -365,6 +416,7 @@ const FLY = 1.2, HOLD = 1.0, OUT = 1.0;   // scroll lengths, in screen heights (
 
 /* ---------- Helpers ---------- */
 const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
 const clamp = (v,a=0,b=1) => Math.max(a, Math.min(b, v));
 const lerp = (a,b,p) => a+(b-a)*p;
 const inOut = t => t<.5 ? 4*t*t*t : 1 - Math.pow(-2*t+2,3)/2;
@@ -556,16 +608,34 @@ const cards = STOPS.map((s,i)=>{
 /* ---------- Art drawer ---------- */
 const drawer = $("#drawer");
 let drawerFrom = null;
+let slides = [];   // the drawer's photos for the open piece
+const track = $(".dr-slides"), dots = [...$$(".dr-dots button")];
+function showSlide(k){
+  dots.forEach((d, j) => d.setAttribute("aria-selected", String(j === k)));
+  $(".dr-photo figcaption").textContent = slides[k] ? slides[k].cap : "";
+}
+const slideAt = () => Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+track.addEventListener("scroll", () => showSlide(slideAt()), {passive:true});
+dots.forEach((d, k) => d.addEventListener("click", () => track.scrollTo({left: k*track.clientWidth, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"})));
 function openDrawer(i){
+  if (playState === "playing") pause();
   const s = STOPS[i], a = (s.url && ART[s.url]) || {};
   $("#dr-title").textContent = a.title || s.title;
   const artist = a.artist || s.artist;
   $(".dr-artist").textContent = artist ? "by " + artist : "";
-  const img = $(".dr-photo img"), fig = $(".dr-photo");
-  fig.hidden = !a.photo;
-  img.onerror = () => { img.removeAttribute("src"); };   // keep the gray frame if the photo can't load
-  if (a.photo){ img.src = a.photo; img.alt = a.title || s.title; }
-  $(".dr-photo figcaption").textContent = "Photo from " + (a.source || "bigartloop.org") + (a.credit ? " · " + a.credit : "");
+  // first the official photo of the art, then me with it if I've been there
+  slides = [];
+  if (a.photo) slides.push({src: a.photo, alt: a.title || s.title,
+    cap: "Photo from " + (a.source || "bigartloop.org") + (a.credit ? " · " + a.credit : "")});
+  if (s.photo) slides.push({src: s.photo, alt: `Me with ${s.title}`, cap: `Me with ${s.title}`});
+  $(".dr-photo").hidden = !slides.length;
+  $$(".dr-slides img").forEach((img, k) => {
+    img.hidden = !slides[k];
+    img.onerror = () => { img.removeAttribute("src"); };   // keep the gray frame if the photo can't load
+    if (slides[k]){ img.src = slides[k].src; img.alt = slides[k].alt; } else img.removeAttribute("src");
+  });
+  $(".dr-dots").hidden = slides.length < 2;
+  $(".dr-slides").scrollLeft = 0; showSlide(0);
   $(".dr-note").textContent = a.note || ""; $(".dr-note").hidden = !a.note;
   $(".dr-about").textContent = a.about || "";
   const facts = [["Location", a.location], ["Installed", a.installed], ["Partners", a.partners]].filter(f => f[1]);
@@ -823,6 +893,7 @@ function boop(){
     o.connect(g); g.connect(out); o.start(t0); o.stop(t0 + 0.28);
   });
 }
+const navPrev = $("#nav-prev");
 function tick(){
   // past the end of the loop: jump back to the top (same view), so the loop starts over
   if (scrollY >= LOOP*unit){ scrollTo(0, scrollY - LOOP*unit); cur -= LOOP; }
@@ -830,6 +901,7 @@ function tick(){
   cur += (target-cur)*(reduce?1:0.14);
   if (Math.abs(target-cur)<0.0005) cur=target;
   render(cur);
+  navPrev.disabled = scrollY < 2;   // nothing before the start
   requestAnimationFrame(tick);
 }
 
@@ -839,7 +911,7 @@ const scrollFor = i => (holds[i][0] + HOLD*0.45) * unit;
 function goTo(y){ dismissed = -1; scrollTo(0, Math.max(0, y)); cur = scrollY/unit; render(cur); }
 function restart(){ goTo(0); }
 // clicks on the page furniture aren't clicks on the map
-const onChrome = e => e.target.closest && e.target.closest(".polaroid, .pin, #drawer, #scrim, header, .maplibregl-ctrl, #notice");
+const onChrome = e => e.target.closest && e.target.closest(".polaroid, .pin, #drawer, #scrim, header, .maplibregl-ctrl, #notice, .nav-arrows, .nav-play");
 
 let clickTimer = 0;
 // A click out on the map puts the card away. The scroll doesn't move, so scrolling on
@@ -859,6 +931,103 @@ addEventListener("dblclick", e => {
   P.forEach((q,i)=>{ if (dist(q,p) < dist(P[best],p)) best = i; });
   goTo(scrollFor(best));
 });
+
+/* ---------- Arrows and play: the same walk as scrolling, done for you ---------- */
+// Scroll positions are in screen-heights (t). At a piece the camera stands still for its whole hold
+// [h0, h1]; the walk to the next piece is (h1 .. next h0). So a step skips the standing-still part at
+// once (the press reacts instantly) and only animates the walk itself, at a steady pace: the walk's
+// own camera and trail already ease in and out, so the glide is linear.
+let glide = 0, dwell = 0;
+function cancelGlide(){ cancelAnimationFrame(glide); glide = 0; clearTimeout(dwell); }
+const nowT = () => scrollY/unit;
+const inOutInv = y => y < .5 ? Math.cbrt(y/4) : 1 - Math.cbrt(2*(1-y))/2;   // inverse of inOut
+function jumpT(t){ scrollTo(0, Math.max(0, t*unit)); cur = scrollY/unit; render(cur); }   // instant, no easing lag
+function walkT(from, to, ms, done){
+  cancelGlide(); dismissed = -1;
+  if (Math.abs(nowT() - from) > 0.002) jumpT(from);
+  if (reduce || Math.abs(to - from) < 0.002){ jumpT(to); if (done) done(); return; }
+  const t0 = performance.now();
+  const step = now => {
+    const p = Math.min(1, (now - t0)/ms);
+    // the walk's camera and trail run on inOut(position), which barely moves at first; undo that, so
+    // the walk sets off the moment you press and goes at a steady pace, easing only into the arrival
+    scrollTo(0, (from + (to - from)*inOutInv(Math.sin(p*Math.PI/2)))*unit);
+    if (p < 1) glide = requestAnimationFrame(step); else { glide = 0; if (done) done(); }
+  };
+  glide = requestAnimationFrame(step);
+}
+const END_T = () => TOTAL + 0.25;            // the finished loop, pulled back out to the whole map
+const END = () => END_T()*unit;
+const nextStop = () => { const y = scrollY + 2; for (let i = 0; i < STOPS.length; i++) if (scrollFor(i) > y) return i; return -1; };
+const prevStop = () => { const y = scrollY - 2; for (let i = STOPS.length-1; i >= 0; i--) if (scrollFor(i) < y) return i; return -1; };
+// how long a walk takes: a little slow, and longer walks take longer (pace is ms per screen-height of walk)
+const walkMs = (len, pace) => clamp(900 + len*pace, 900, 6500);
+const ARROW_PACE = 1000, PLAY_PACE = 1600;   // Play is for watching, so it walks slower than the arrows
+function stepTo(dir, done, pace = ARROW_PACE){
+  const n = STOPS.length, t = nowT();
+  if (dir > 0){
+    let i = nextStop();
+    if (i < 0 && t >= END_T() - 0.01){ jumpT(0); i = 0; }     // from the whole loop: round again
+    const from = Math.max(t, i < 0 ? LAST : i > 0 ? holds[i-1][1] : 0);   // leave the piece we're standing at at once
+    const to = i < 0 ? TOTAL : holds[i][0];                                 // arrive (the card pops in here)
+    return walkT(from, to, walkMs(to - from, pace), () => {
+      // settle into the hold (the camera stands still there); plain scroll, so the last bit eases in
+      scrollTo(0, i < 0 ? END() : scrollFor(i));
+      if (done) done(i);
+    });
+  }
+  const i = prevStop();
+  const from = Math.min(t, i+1 < n ? holds[i+1][0] - 0.13 : TOTAL);   // leave at once, the card goes straight away
+  const to = i >= 0 ? holds[i][1] : 0;
+  walkT(from, to, walkMs(from - to, pace), () => { scrollTo(0, i >= 0 ? scrollFor(i) : 0); if (done) done(i); });
+}
+$("#nav-next").addEventListener("click", () => { if (playState === "playing") pause(); stepTo(1); });
+$("#nav-prev").addEventListener("click", () => { if (playState === "playing") pause(); stepTo(-1); });
+
+// Play walks to each piece in turn and lingers there; Pause holds it wherever it is (Play carries on);
+// Stop folds the pill back, and the next Play starts again from the top
+let playState = "stopped";
+// how long Play stands at a piece: longest where I'm in the photo
+const LINGER_ME = 3000, LINGER_PHOTO = 1500, LINGER_BLANK = 1000;   // my photo / official photo / no photo (or it failed to load)
+function playUI(){
+  const g = $("#nav-play"), t = $("#nav-toggle");
+  g.classList.toggle("open", playState !== "stopped");
+  g.classList.toggle("playing", playState === "playing");
+  t.setAttribute("aria-label", playState === "playing" ? "Pause" : "Play");
+  $("#nav-stop").tabIndex = playState === "stopped" ? -1 : 0;
+}
+function advance(){
+  if (playState !== "playing") return;
+  const atEnd = nextStop() < 0 && scrollY >= END() - 2;
+  if (nextStop() < 0 && !atEnd) return stepTo(1, stop, PLAY_PACE);   // last piece done: pull back out to the whole loop, then stop
+  stepTo(1, i => {
+    const ms = i < 0 ? LINGER_PHOTO : !cards[i].querySelector(".photo img") ? LINGER_BLANK : STOPS[i].photo ? LINGER_ME : LINGER_PHOTO;
+    dwell = setTimeout(advance, ms);
+  }, PLAY_PACE);
+}
+let fromTop = false;   // set by Stop: the next Play starts the loop over (Pause + Play just carries on)
+function play(){
+  if (fromTop){ fromTop = false; goTo(0); }   // back to the whole map; the first walk dives into piece 1
+  playState = "playing"; playUI(); advance();
+}
+function pause(){ playState = "paused"; cancelGlide(); playUI(); }
+function stop(){ playState = "stopped"; cancelGlide(); playUI(); }
+$("#nav-stop").addEventListener("click", () => { fromTop = true; });
+$("#nav-toggle").addEventListener("click", () => playState === "playing" ? pause() : play());
+$("#nav-stop").addEventListener("click", stop);
+// pressing anywhere else pauses it, right where it is (and does nothing else)
+addEventListener("click", e => {
+  if (playState !== "playing" || (e.target.closest && e.target.closest(".nav-arrows, .nav-play"))) return;
+  e.preventDefault(); e.stopPropagation(); pause();
+}, true);
+// taking over by hand (wheel, touch, keys) also pauses it, or ends an arrow's glide
+const takeOver = e => {
+  if (e.target && e.target.closest && e.target.closest(".nav-arrows, .nav-play, #drawer")) return;
+  if (playState === "playing") pause(); else cancelGlide();
+};
+addEventListener("wheel", takeOver, {passive:true});
+addEventListener("touchstart", takeOver, {passive:true});
+addEventListener("keydown", e => { if (!["Tab","Shift","Meta","Control","Alt","Enter"].includes(e.key)) takeOver(e); });
 
 layout(); fitTitles();
 // keep the map credits folded behind the (i) button; they open only when someone clicks it
