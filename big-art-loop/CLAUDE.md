@@ -110,11 +110,15 @@ big-art-loop/
     jumps straight past that part (the card goes away instantly) and animates only the walk,
     (inverting the walk's own inOut, so it sets off at once and eases only into the arrival), then settles into the next hold
     with a plain scroll so the card still pops in. Mario wants the walk itself a little slow,
-    not a wait before it: walkMs = 900 + walk length × PACE (1600), the same for the arrows and for Play. Play walks to each piece and stands there LINGER_ME 3 s (Mario in the photo), LINGER_PHOTO 1.5 s (official
+    not a wait before it: walkMs = 800 + 1400 × √(walk length), clamped 0.9–4.5 s, the same for the arrows
+    and for Play: short walks steady, long walks quicker so they never drag. A walk ends POP
+    (0.12) before the piece, where the card starts to pop in, so the settle carries it through
+    the pop in a few frames and the card opens at once (it was lagging in the walk's slow end). Play walks to each piece and stands there LINGER_ME 2.3 s (Mario in the photo), LINGER_PHOTO 1.5 s (official
     photo) or LINGER_BLANK 1 s (no photo, or it failed to load); it becomes Pause, and a Stop button
     slides out to its left in the same pill. Pause holds wherever it is (mid-walk too); Stop
-    folds the pill back to just Play and stays put; the next Play after a Stop starts the
-    loop over from the top (Pause then Play carries on from where it was). Any click elsewhere on the page while
+    folds the pill back to just Play and puts the loop back to the start (goTo(0): the whole
+    map, no trail) while the camera zooms out to it over 1.4 s (`outro` overrides camera()), so the next Play dives into piece 1 (Pause then Play carries on instead).
+    The last piece ending the play on its own just stops there, on the whole loop. Any click elsewhere on the page while
     playing only pauses it (capture-phase listener, swallows the click). Wheel, touch or keys
     also pause it; opening a drawer pauses it. The last piece ends the play on the whole loop.
   - Space scrolls a screen at a time. That's the browser's own behaviour, nothing in the

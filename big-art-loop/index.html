@@ -534,6 +534,20 @@ const toScreen = (pt, cam) => [W/2 + (pt[0]-cam.c[0])*ws(cam.z), H/2 + (pt[1]-ca
 const camAt = (pt, sp, z) => ({ z, c:[pt[0] - (sp[0]-W/2)/ws(z), pt[1] - (sp[1]-H/2)/ws(z)] });
 const camOf = (pt, z) => camAt(pt, [W/2, H*fyOf(z)], z);
 
+// Stop's zoom-out: the loop is already back at the start (scroll 0), but for a moment the camera
+// glides from where it was out to the whole map, instead of cutting there
+let outro = null;
+function outroCam(){
+  const p = Math.min(1, (performance.now() - outro.t0)/outro.ms);
+  const cam = anchored(outro.pt, outro.A, camOf(SF_C, Z0()), p, inOut, inOut);
+  if (p >= 1) outro = null;
+  return cam;
+}
+function zoomOutToStart(){
+  const A = outro ? outroCam() : camera(cur);
+  if (!reduce) outro = {A, pt: A.c, t0: performance.now(), ms: 1400};   // set first, so the reset below never flashes the end view
+  goTo(0);
+}
 function camera(t){
   const n = STOPS.length;
   // First dive: zoom toward the first piece from the very first scroll
@@ -822,7 +836,7 @@ let active = -1;      // the piece the scroll is standing at (-1 between pieces)
 let dismissed = -1;   // a card clicked away: hidden until the scroll moves on to another piece
 
 function render(t){
-  const cam = camera(t);
+  const cam = outro ? outroCam() : camera(t);
   map.jumpTo({center:unmerc(cam.c), zoom:cam.z});
 
   // trail: walk each leg of the route progressively, in step with the camera
@@ -938,7 +952,7 @@ addEventListener("dblclick", e => {
 // once (the press reacts instantly) and only animates the walk itself, at a steady pace: the walk's
 // own camera and trail already ease in and out, so the glide is linear.
 let glide = 0, dwell = 0;
-function cancelGlide(){ cancelAnimationFrame(glide); glide = 0; clearTimeout(dwell); }
+function cancelGlide(){ cancelAnimationFrame(glide); glide = 0; clearTimeout(dwell); outro = null; }   // also ends Stop's zoom-out
 const nowT = () => scrollY/unit;
 const inOutInv = y => y < .5 ? Math.cbrt(y/4) : 1 - Math.cbrt(2*(1-y))/2;   // inverse of inOut
 function jumpT(t){ scrollTo(0, Math.max(0, t*unit)); cur = scrollY/unit; render(cur); }   // instant, no easing lag
@@ -960,17 +974,20 @@ const END_T = () => TOTAL + 0.25;            // the finished loop, pulled back o
 const END = () => END_T()*unit;
 const nextStop = () => { const y = scrollY + 2; for (let i = 0; i < STOPS.length; i++) if (scrollFor(i) > y) return i; return -1; };
 const prevStop = () => { const y = scrollY - 2; for (let i = STOPS.length-1; i >= 0; i--) if (scrollFor(i) < y) return i; return -1; };
-// how long a walk takes: a little slow, and longer walks take longer (pace is ms per screen-height of walk)
-const walkMs = (len, pace) => clamp(900 + len*pace, 900, 6500);
-const PACE = 1600;   // the same slow, steady walk for the arrows and for Play
-function stepTo(dir, done, pace = PACE){
+// how long a walk takes (len in screen-heights of walk): steady and easy to follow on short walks,
+// and quicker per metre on long ones, so they never drag (time grows with the square root of length)
+const walkMs = len => clamp(800 + 1400*Math.sqrt(Math.max(0, len)), 900, 4500);
+const POP = 0.12;   // the card pops in over the last POP of the scroll before a piece (see render)
+function stepTo(dir, done){
   const n = STOPS.length, t = nowT();
   if (dir > 0){
     let i = nextStop();
     if (i < 0 && t >= END_T() - 0.01){ jumpT(0); i = 0; }     // from the whole loop: round again
     const from = Math.max(t, i < 0 ? LAST : i > 0 ? holds[i-1][1] : 0);   // leave the piece we're standing at at once
-    const to = i < 0 ? TOTAL : holds[i][0];                                 // arrive (the card pops in here)
-    return walkT(from, to, walkMs(to - from, pace), () => {
+    // the walk ends just where the card starts to pop in; the settle below then carries the scroll
+    // through the pop in a few frames, so the card opens at once instead of in the walk's slow last bit
+    const to = i < 0 ? TOTAL : holds[i][0] - POP;
+    return walkT(from, to, walkMs(to - from), () => {
       // settle into the hold (the camera stands still there); plain scroll, so the last bit eases in
       scrollTo(0, i < 0 ? END() : scrollFor(i));
       if (done) done(i);
@@ -979,16 +996,16 @@ function stepTo(dir, done, pace = PACE){
   const i = prevStop();
   const from = Math.min(t, i+1 < n ? holds[i+1][0] - 0.13 : TOTAL);   // leave at once, the card goes straight away
   const to = i >= 0 ? holds[i][1] : 0;
-  walkT(from, to, walkMs(from - to, pace), () => { scrollTo(0, i >= 0 ? scrollFor(i) : 0); if (done) done(i); });
+  walkT(from, to, walkMs(from - to), () => { scrollTo(0, i >= 0 ? scrollFor(i) : 0); if (done) done(i); });
 }
 $("#nav-next").addEventListener("click", () => { if (playState === "playing") pause(); stepTo(1); });
 $("#nav-prev").addEventListener("click", () => { if (playState === "playing") pause(); stepTo(-1); });
 
 // Play walks to each piece in turn and lingers there; Pause holds it wherever it is (Play carries on);
-// Stop folds the pill back, and the next Play starts again from the top
+// Stop folds the pill back and puts the loop back to the start
 let playState = "stopped";
 // how long Play stands at a piece: longest where I'm in the photo
-const LINGER_ME = 3000, LINGER_PHOTO = 1500, LINGER_BLANK = 1000;   // my photo / official photo / no photo (or it failed to load)
+const LINGER_ME = 2300, LINGER_PHOTO = 1500, LINGER_BLANK = 1000;   // my photo / official photo / no photo (or it failed to load)
 function playUI(){
   const g = $("#nav-play"), t = $("#nav-toggle");
   g.classList.toggle("open", playState !== "stopped");
@@ -999,22 +1016,19 @@ function playUI(){
 function advance(){
   if (playState !== "playing") return;
   const atEnd = nextStop() < 0 && scrollY >= END() - 2;
-  if (nextStop() < 0 && !atEnd) return stepTo(1, stop, PACE);   // last piece done: pull back out to the whole loop, then stop
+  if (nextStop() < 0 && !atEnd) return stepTo(1, stop);   // last piece done: pull back out to the whole loop, then stop
   stepTo(1, i => {
     const ms = i < 0 ? LINGER_PHOTO : !cards[i].querySelector(".photo img") ? LINGER_BLANK : STOPS[i].photo ? LINGER_ME : LINGER_PHOTO;
     dwell = setTimeout(advance, ms);
-  }, PACE);
+  });
 }
-let fromTop = false;   // set by Stop: the next Play starts the loop over (Pause + Play just carries on)
-function play(){
-  if (fromTop){ fromTop = false; goTo(0); }   // back to the whole map; the first walk dives into piece 1
-  playState = "playing"; playUI(); advance();
-}
+function play(){ playState = "playing"; playUI(); advance(); }
 function pause(){ playState = "paused"; cancelGlide(); playUI(); }
 function stop(){ playState = "stopped"; cancelGlide(); playUI(); }
-$("#nav-stop").addEventListener("click", () => { fromTop = true; });
+// pressing Stop zooms back out and puts the loop back to the start: the whole map, no trail;
+// Play then dives into piece 1
+$("#nav-stop").addEventListener("click", () => { stop(); zoomOutToStart(); });
 $("#nav-toggle").addEventListener("click", () => playState === "playing" ? pause() : play());
-$("#nav-stop").addEventListener("click", stop);
 // pressing anywhere else pauses it, right where it is (and does nothing else)
 addEventListener("click", e => {
   if (playState !== "playing" || (e.target.closest && e.target.closest(".nav-arrows, .nav-play"))) return;
